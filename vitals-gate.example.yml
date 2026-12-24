@@ -1,0 +1,27 @@
+# Example vitals-gate configuration
+urls:
+  - http://localhost:3000
+  - http://localhost:3000/pricing
+
+viewport:
+  width: 1280
+  height: 800
+
+wcagLevel: AA # AA (4.5:1 / 3.0:1) or AAA (7.0:1 / 4.5:1)
+settleMs: 800
+timeoutMs: 15000
+screenshots: true
+outDir: .vitals-gate
+
+budgets:
+  lcpMs: 2500
+  cls: 0.1
+  inpMs: 200
+  maxConsoleErrors: 0
+  maxContrastViolations: 0
+
+baselineTolerance:
+  lcpMsDelta: 250
+  clsDelta: 0.02
+  inpMsDelta: 40
+  contrastViolationsDelta: 0

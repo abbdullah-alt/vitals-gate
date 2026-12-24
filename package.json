@@ -1,0 +1,51 @@
+{
+  "name": "vitals-gate",
+  "version": "0.1.0",
+  "description": "Playwright CI gate for Core Web Vitals (LCP, CLS, INP), console errors, and deterministic WCAG 2.1 contrast regressions.",
+  "type": "module",
+  "bin": {
+    "vitals-gate": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "tsx src/cli.ts"
+  },
+  "keywords": [
+    "playwright",
+    "core-web-vitals",
+    "lcp",
+    "cls",
+    "inp",
+    "wcag",
+    "accessibility",
+    "a11y",
+    "github-action",
+    "ci-gate"
+  ],
+  "author": "Abdullah Tariq",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0",
+    "yaml": "^2.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  }
+}
