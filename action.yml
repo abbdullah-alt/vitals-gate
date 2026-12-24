@@ -1,0 +1,74 @@
+name: "vitals-gate — Web Perf & A11y CI Gate"
+description: "Audit Core Web Vitals (LCP, CLS, INP), console errors, and WCAG 2.1 contrast on every Pull Request with headless Playwright."
+author: "Abdullah Tariq"
+branding:
+  icon: "activity"
+  color: "green"
+
+inputs:
+  url:
+    description: "Target URL to audit (optional if configured in vitals-gate.yml)"
+    required: false
+  config:
+    description: "Path to vitals-gate.yml config file"
+    required: false
+    default: "vitals-gate.yml"
+  baseline:
+    description: "Path to baseline JSON report from main branch"
+    required: false
+  wcag-level:
+    description: "WCAG 2.1 level (AA or AAA)"
+    required: false
+    default: "AA"
+  out-dir:
+    description: "Directory for reports and annotated screenshots"
+    required: false
+    default: ".vitals-gate"
+  github-token:
+    description: "GitHub token for posting/updating PR summary comments"
+    required: false
+
+outputs:
+  report-json:
+    description: "Path to generated JSON report"
+    value: ${{ inputs.out-dir }}/report.json
+  report-markdown:
+    description: "Path to generated PR Markdown report"
+    value: ${{ inputs.out-dir }}/report.md
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Install vitals-gate dependencies
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci
+        npx playwright install chromium --with-deps
+        npm run build
+
+    - name: Run vitals-gate audit
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        ARGS=(--out-dir "${{ inputs.out-dir }}" --wcag "${{ inputs.wcag-level }}")
+        if [ -n "${{ inputs.url }}" ]; then
+          ARGS+=(--url "${{ inputs.url }}")
+        fi
+        if [ -f "${{ inputs.config }}" ]; then
+          ARGS+=(--config "${{ inputs.config }}")
+        fi
+        if [ -n "${{ inputs.baseline }}" ] && [ -f "${{ inputs.baseline }}" ]; then
+          ARGS+=(--baseline "${{ inputs.baseline }}")
+        fi
+        if [ -n "${{ inputs.github-token }}" ] && [ -n "${{ github.event.pull_request.number }}" ]; then
+          ARGS+=(--comment-pr)
+        fi
+        node "${{ github.action_path }}/dist/cli.js" "${ARGS[@]}"
