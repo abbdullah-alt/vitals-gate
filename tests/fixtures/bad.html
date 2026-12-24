@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>vitals-gate — Failing Fixture</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #ffffff;
+        color: #111827;
+        padding: 48px;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .banner {
+        height: 0;
+        overflow: hidden;
+        background: #fef3c7;
+        color: #92400e;
+        padding: 0 16px;
+      }
+      .banner.loaded {
+        height: 180px;
+        padding: 24px 16px;
+        margin-bottom: 24px;
+      }
+      .low-contrast-subtitle {
+        color: #b5bcc4;
+        background: #ffffff;
+        font-size: 15px;
+      }
+      .low-contrast-btn {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 12px 20px;
+        background: #e5e7eb;
+        color: #9ca3af;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="late-banner" class="banner">Injected late promo banner causing CLS</div>
+      <h1>Checkout Dashboard</h1>
+      <p class="low-contrast-subtitle">
+        Faint helper text that fails WCAG 2.1 AA contrast against a white background.
+      </p>
+      <a class="low-contrast-btn" href="#pay">Continue to Payment</a>
+    </main>
+    <script>
+      console.error("Uncaught analytics initialization failure");
+      setTimeout(() => {
+        document.getElementById("late-banner").classList.add("loaded");
+      }, 200);
+    </script>
+  </body>
+</html>
